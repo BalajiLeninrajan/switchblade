@@ -501,16 +501,16 @@ test "Tab accepts the inline completion, and asks the AI only while the Ask hint
             let host = HostHandle { raw: 0 }
             let vs = LauncherViewState.new()
             let st = ik_test_state(ViewMode.Root)
-            st.idx = SearchIndex.from_entries([ik_file_entry("Spotlight notes", "/Users/alex", "/Users/alex", false, 1)])
+            st.idx = SearchIndex.from_entries([ik_file_entry("Quixotic notes", "/Users/alex", "/Users/alex", false, 1)])
             st.overrides.files_in_search = true
-            app_set_query_plain(mut st, "spotl")
+            app_set_query_plain(mut st, "quixo")
             app_refresh_results(mut st, mut vs, host)
-            assert st.rows.len() > 0 && st.rows[0].title == "Spotlight notes"
-            assert app_root_tab_target(st) == RootTabTarget.AskSubmit && root_ghost(st) == "ight notes" && !root_tab_asks(st)
+            assert st.rows.len() > 0 && st.rows[0].title == "Quixotic notes"
+            assert app_root_tab_target(st) == RootTabTarget.AskSubmit && root_ghost(st) == "tic notes" && !root_tab_asks(st)
             app_handle_key(mut st, mut vs, host, KEY_TAB, MOD_SHIFT, 100)
-            assert st.mode is ViewMode.Root && st.query == "spotl"
+            assert st.mode is ViewMode.Root && st.query == "quixo"
             app_handle_key(mut st, mut vs, host, KEY_TAB, 0, 110)
-            assert st.mode is ViewMode.Root && st.query == "Spotlight notes" && root_ghost(st) == ""
+            assert st.mode is ViewMode.Root && st.query == "Quixotic notes" && root_ghost(st) == ""
 
             // Nothing to complete and no Ask hint: Tab does nothing.
             app_set_query_plain(mut st, "zq")
