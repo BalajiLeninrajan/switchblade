@@ -27,6 +27,8 @@ pub struct ExtCmd {
     pub arg_name: str = "arg"
     pub arg_placeholder: str = ""
     pub arg_optional: bool = false
+    /// The letter that runs this command while its pack is listed: see [[ext_pack_listed]].
+    pub key: str = ""
     pub keyword_lower: str = ""
     pub kws_lower: Vec<str> = []
     pub kws_ws: Vec<u64> = []
@@ -194,6 +196,7 @@ priv fn ext_build_cmd(
             arg_name,
             arg_placeholder: arg_ph,
             arg_optional: arg_opt,
+            key: c.key.clone(),
             keyword_lower: c.keyword.clone(),
             kws_lower: kw_terms,
             kws_ws: kw_ws,
@@ -560,6 +563,13 @@ priv fn ext_row_labels(cmd: ExtCmd) -> (str, str) {
     (sub, kind)
 }
 
+/// True when the lowercase query `q_low` is exactly the title of `cmd`'s pack, which lists that pack
+/// like a menu. Commands with a `key` then run on that one letter.
+@budget(max_heap_allocs: 0)
+priv fn ext_pack_listed(cmd: ExtCmd, q_low: str) -> bool {
+    cmd.key.len() > 0 && cmd.pack_title_lower == q_low
+}
+
 priv fn row_from_ext(cmd: ExtCmd, flags: RowBuildFlags, rc: RankReceipt) -> DisplayRow {
     let (subtitle, kind_label) = ext_row_labels(cmd)
     DisplayRow {
@@ -641,7 +651,9 @@ priv fn rank_root_extensions(
                 sensitive: cmd.sensitive,
             }
             if res_rank_candidate(ranked, usage, uk, q_low, cand, ctx) is .Some(rc) {
-                res_insert_ranked(mut ranked, row_from_ext(cmd, RowBuildFlags { pinned: OverrideStore.is_pinned(overrides, uk), has_sel: ctx.context_sel.len() > 0 }, rc), ctx.limit)
+                let row = row_from_ext(cmd, RowBuildFlags { pinned: OverrideStore.is_pinned(overrides, uk), has_sel: ctx.context_sel.len() > 0 }, rc)
+                if ext_pack_listed(cmd, q_low) { row.subtitle = "Press ${std.text.from_scalar(std.text.ascii_upper(cmd.key.byte(0)).to_u32())}" }
+                res_insert_ranked(mut ranked, row, ctx.limit)
             }
             hits = hits + 1
         }

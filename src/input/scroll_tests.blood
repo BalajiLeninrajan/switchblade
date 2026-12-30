@@ -521,3 +521,37 @@ test "Tab accepts the inline completion, and asks the AI only while the Ask hint
         }
     }
 }
+
+test "a command's key runs it only while the search text is exactly its pack's title" {
+    provide { std.sys.Host } {
+        provide { AppTest } {
+            let host = HostHandle { raw: 0 }
+            let vs = LauncherViewState.new()
+            let st = ik_test_state(ViewMode.Root)
+            let pack = parse_ext_manifest("schema = 1\nslug = \"quixo\"\ntitle = \"Quixo Menu\"\n[[commands]]\nname = \"halt\"\ntitle = \"Halt\"\nkey = \"p\"\nargv = [\"/usr/bin/true\"]\n[[commands]]\nname = \"again\"\ntitle = \"Again\"\nkey = \"R\"\nargv = [\"/usr/bin/true\"]\n", true)
+            assert pack.ok
+            let seen: Map<str, bool> = Map.new()
+            assert ExtRegistry.register_manifest(mut st.catalog.exts, mut seen, pack.manifest, ExtSourceKind.UserExt, "fixture.toml", "", "")
+
+            app_set_query_plain(mut st, "quixo men")
+            app_refresh_results(mut st, mut vs, host)
+            assert root_menu_key_cmd(st, 'p') is .None && !st.rows.any(|r: DisplayRow| -> bool { r.subtitle == "Press P" })
+
+            app_set_query_plain(mut st, "quixo menu")
+            app_refresh_results(mut st, mut vs, host)
+            assert st.rows.any(|r: DisplayRow| -> bool { r.title == "Halt" && r.subtitle == "Press P" })
+            // With the text selected, a letter replaces it as usual.
+            st.input.query_anchor = 0
+            assert root_menu_key_cmd(st, 'p') is .None
+            st.input.query_anchor = st.query.len()
+            app_handle_text(mut st, mut vs, host, 'r', 100)
+            assert st.overlay.toast == "Ran Again"
+
+            app_set_query_plain(mut st, "quixo menu")
+            app_refresh_results(mut st, mut vs, host)
+            app_handle_text(mut st, mut vs, host, 'z', 200)
+            assert st.query == "quixo menuz" && st.overlay.toast == ""
+        }
+    }
+    assert !parse_ext_manifest("schema = 1\nslug = \"a\"\n[[commands]]\nname = \"b\"\ntitle = \"B\"\nkey = \"pp\"\nargv = [\"/usr/bin/true\"]\n", true).ok
+}

@@ -92,6 +92,9 @@ arg = "Search query"
   stays visible. You can search by pack name either way.
   macOS renders every catalog name as its SF Symbol; Linux draws only part of the catalog
   (see [Icons on Linux](#icons-on-linux)).
+- `key = "p"` gives a command one letter or digit. While the search text is exactly the pack's
+  title, each row shows its key and typing it runs that command straight away. Opening
+  `switchblade://search?q=<title>` from a shortcut makes the pack a menu with letter keys.
 - `tint` accepts `accent`, `green`, `amber`, `red`, `blue`, `purple`, `teal`, or `gray`.
 - `[capabilities]` declares `exec`, `network`, `clipboard_write`, and `sensitive`; none is required
   for a URL-only pack. `exec`, `network`, and `clipboard_write` are advisory for now.

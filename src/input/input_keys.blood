@@ -505,6 +505,20 @@ priv fn app_handle_key(mut st: LauncherState, mut vs: LauncherViewState, host: H
     }
 }
 
+/// The listed command that typing `ch` runs: the query is its pack's title, with the caret at the end.
+priv fn root_menu_key_cmd(st: LauncherState, ch: i32) -> Option<ExtCmdId> {
+    if !(st.mode is ViewMode.Root) || !(st.scope is SearchScope.Root) || !(st.input.active_arg is .None) { return .None }
+    if st.input.query_cursor != st.query.len() || st.input.query_anchor != st.query.len() { return .None }
+    let typed = std.text.lower(std.text.from_scalar(ch.to_u32()))
+    let q_low = std.text.lower(st.query)
+    for row in st.rows {
+        if !(row.kind is DisplayRowKind.Extension) || row.ext_id.raw.to_u64() >= st.catalog.exts.items.len() { continue }
+        let cmd = ext_at(st.catalog.exts, row.ext_id)
+        if ext_pack_listed(cmd, q_low) && cmd.key == typed { return .Some(cmd.id) }
+    }
+    .None
+}
+
 priv fn app_handle_text(mut st: LauncherState, mut vs: LauncherViewState, host: HostHandle, ch: i32, now_ns: u64) needs { AppServices, std.sys.Fs, std.sys.Clock, std.sys.Random } {
     vs.text_click = .None
     if st.mode is ViewMode.Storage && st.storage.cleanup.reviewing { return }
@@ -566,6 +580,8 @@ priv fn app_handle_text(mut st: LauncherState, mut vs: LauncherViewState, host: 
             if ch == ' ' { app_paste_deck_sink_top(mut st, host, now_ns) }
         } else if ch == ' ' && st.mode is ViewMode.Clipboard && st.query.len() == 0 && st.selected < st.input.clip_indices.len() && (st.clipboard.items[st.input.clip_indices[st.selected]].kind is ClipKind.Image) {
             app_exec_clip_action(mut st, host, RowActionKind.QuickLook, now_ns)
+        } else if root_menu_key_cmd(st, ch) is .Some(id) {
+            app_run_ext_cmd(mut st, mut vs, host, id, false, now_ns)
         } else {
             st.live.strip_sel = .None
             app_commit_query_edit(mut st, mut vs, host, ti_replace_sel(st.query, st.input.query_cursor, st.input.query_anchor, std.text.from_scalar(ch.to_u32())))

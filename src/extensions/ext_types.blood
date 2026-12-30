@@ -60,6 +60,7 @@ pub struct ExtCommandSpec {
     pub subtitle: str = ""
     pub icon: str = ""
     pub tint: Option<ExtTint> = .None
+    pub key: str = ""
     pub keyword: str = ""
     pub keywords: Vec<str> = []
     pub mode: ScriptMode = ScriptMode.Compact

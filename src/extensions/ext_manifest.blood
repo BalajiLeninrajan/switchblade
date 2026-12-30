@@ -427,6 +427,11 @@ priv fn ext_apply_cmd_kv(mut cmd: ExtCommandSpec, key: str, val: TomlVal, line: 
                 .None => ext_push_err(mut diags, line, "ext.manifest.invalid_tint", "invalid command tint '$s'")
             }
         }
+    } else if key == "key" {
+        if ext_expect_str(val, line, key, mut diags) is .Some(s) {
+            cmd.key = std.text.lower(std.text.trim(s))
+            if cmd.key.len() != 1 || !ext_slug_valid(cmd.key) { ext_push_err(mut diags, line, "ext.manifest.invalid_key", "key '$s' must be one letter or digit") }
+        }
     } else if key == "keyword" || key == "alias" {
         if ext_expect_str(val, line, key, mut diags) is .Some(s) { cmd.keyword = std.text.lower(std.text.trim(s)) }
     } else if key == "keywords" {
