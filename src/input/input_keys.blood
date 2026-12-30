@@ -31,6 +31,14 @@ priv fn app_handle_tab(mut st: LauncherState, mut vs: LauncherViewState, host: H
     if st.mode is ViewMode.Root {
         let target = app_root_tab_target(st)
         if target is RootTabTarget.None { return () }
+        if target is RootTabTarget.AskSubmit && !root_tab_asks(st) {
+            if !shift && root_ghost(st).len() > 0 {
+                let title = st.rows[0].title.clone()
+                app_set_query_plain(mut st, title)
+                app_refresh_results(mut st, mut vs, host)
+            }
+            return ()
+        }
         st.live.strip_sel = .None
         match target {
             RootTabTarget.QuicklinkSubmit => app_exec_root_action(mut st, mut vs, host, 0, RowActionKind.OpenUrl, now_ns)

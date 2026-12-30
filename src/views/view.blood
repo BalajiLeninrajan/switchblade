@@ -63,7 +63,7 @@ priv fn hit_test_footer_actions(px: f32, py: f32) -> bool {
 
 /// Whether Root shows the `Ask ⇥` hint: only when the query reads like a question for the agent
 /// (an Ask prefix, a trailing `?`, two or more words, or three-plus bytes with no results). Tab
-/// enters Chat either way; the hint only appears when it is the likely next step.
+/// enters Chat only while the hint shows, so a query for an app never reaches the AI by accident.
 @budget(max_heap_allocs: 0)
 priv fn should_show_ask_hint(query: str, row_count: u64) -> bool {
     let lo: u64 = 0
@@ -432,13 +432,13 @@ priv fn view_emit_root_body(
     } else {
         let top_is_ans = rows.len() > 0 && row_is_answer(rows[0])
         let is_ask_tab = tab_target == RootTabTarget.AskStage || tab_target == RootTabTarget.AskSubmit
-        let show_ask = is_ask_tab && !top_is_ans && !actions.open && !vs.card_open && opts.scope is SearchScope.Root && should_show_ask_hint(query, rows.len())
-        let input_w = if show_ask { PANEL_W - SPINE_X * 2.0 - view_ask_hint_w_for(vs.linux_keys) - 16.0 } else { PANEL_W - SPINE_X * 2.0 }
         let ghost = if opts.inline_ghost && !opts.query_sel_all && opts.cursor_at_end && query.len() > 0 && rows.len() > 0 && !top_is_ans {
             inline_ghost_suffix(query, rows[0].title)
         } else {
             ""
         }
+        let show_ask = is_ask_tab && !top_is_ans && !actions.open && !vs.card_open && opts.scope is SearchScope.Root && ghost.len() == 0 && should_show_ask_hint(query, rows.len())
+        let input_w = if show_ask { PANEL_W - SPINE_X * 2.0 - view_ask_hint_w_for(vs.linux_keys) - 16.0 } else { PANEL_W - SPINE_X * 2.0 }
         let root_sopts = SearchInputOptions { sel_all: sopts.sel_all, hide_caret: sopts.hide_caret, ghost }
         view_emit_search_input(mut vs, query, query_w_pt, ROOT_SEARCH_PLACEHOLDER, SPINE_X, input_w, root_sopts, full_clip)
         if show_ask { view_emit_ask_hint(mut vs, full_clip) }

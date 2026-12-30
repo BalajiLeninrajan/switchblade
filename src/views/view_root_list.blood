@@ -146,6 +146,20 @@ priv fn inline_ghost_suffix(query: str, top_title: str) -> str {
     top_title[query.len()..top_title.len()].clone()
 }
 
+/// The completion the root search field draws after the caret, and Tab accepts: the rest of the top
+/// result's title, or "" when there is none, the caret isn't at the end, or the setting is off.
+priv fn root_ghost(st: LauncherState) -> str {
+    if !st.overrides.labs_inline_ghost || !(st.mode is ViewMode.Root) || !(st.scope is SearchScope.Root) || !(st.input.active_arg is .None) { return "" }
+    if st.input.query_sel_all || st.input.query_cursor != st.query.len() || st.rows.len() == 0 || row_is_answer(st.rows[0]) { return "" }
+    inline_ghost_suffix(st.query, st.rows[0].title)
+}
+
+/// Whether Tab asks the AI, which the root search field then says: see [[should_show_ask_hint]].
+/// A completion takes Tab first.
+priv fn root_tab_asks(st: LauncherState) -> bool {
+    should_show_ask_hint(st.query, st.rows.len()) && root_ghost(st).len() == 0
+}
+
 /// Root uses the resolved app path in an extension row's `copy_text` for its badged icon.
 /// Reserve space for a provider label only when the command has a symbol alone.
 @budget(max_heap_allocs: 0)

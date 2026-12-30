@@ -292,7 +292,7 @@ priv fn query_search_rect(st: LauncherState, vs: LauncherViewState) -> Option<ui
             && (tab_t == RootTabTarget.AskStage || tab_t == RootTabTarget.AskSubmit)
             && !top_is_ans
             && (st.scope is SearchScope.Root)
-            && should_show_ask_hint(st.query, st.rows.len())
+            && root_tab_asks(st)
         let w = if ask_on { PANEL_W - SPINE_X * 2.0 - view_ask_hint_w_for(vs.linux_keys) - 16.0 } else { PANEL_W - SPINE_X * 2.0 }
         return .Some(ui.Rect.new(SPINE_X, 11.0, w, 34.0))
     }
