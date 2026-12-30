@@ -210,6 +210,8 @@ priv fn view_emit_row_icon(mut vs: LauncherViewState, row: DisplayRow, st: Launc
         view_emit_ext_icon(mut vs, rect, clip, row.copy_text, row.sf_symbol, row.ext_tint, selected: is_sel, layer: layer)
     } else if row.kind is DisplayRowKind.PluginInline {
         view_emit_ext_icon(mut vs, rect, clip, "", row.sf_symbol, row.ext_tint, selected: is_sel, layer: layer)
+    } else if row.kind is DisplayRowKind.Emoji && row.emoji_is_text {
+        view_ink_text(mut vs, rect, clip, row.emoji_glyph, if rect.w > 20.0 { 20.0 } else { 13.0 }, 0, 1 | ov, if is_sel { Ink.Title } else { Ink.Text }, if is_sel { State.Selected } else { State.Rest })
     } else if row.kind is DisplayRowKind.Emoji {
         let pt: f32 = if rect.w > 20.0 { rect.w - 7.0 } else { 13.0 }
         view_emit_icon(mut vs, rect, clip, row.emoji_glyph, ICON_EMOJI | ov, 0, pt, IconTint.Native)

@@ -285,3 +285,18 @@ test "Script rows render local image icons via ICON_THUMB with iconDark and fall
     assert vs_stale.icons.len() == 1 && vs_stale.icons[0].kind == ICON_SF_SYMBOL
     assert rit_payload(vs_stale, vs_stale.icons[0]) == "terminal.fill"
 }
+
+test "Unicode symbol rows draw their character as text, and emoji rows keep the color glyph" {
+    let st = test_launcher(ViewMode.Root, true)
+    let slot = root_row_icon_rect(LIST_TOP)
+    let degree = row_from_emoji(emoji_make_entry(1, "°", "Degree Sign", "degree", EmojiCategory.Unicode), EmojiSkinTone.Default)
+    let deer = row_from_emoji(emoji_make_entry(2, "🦌", "Deer", "deer", EmojiCategory.Nature), EmojiSkinTone.Default)
+
+    let vs_sym = LauncherViewState.new()
+    view_emit_row_icon(mut vs_sym, degree, st, slot, false, rit_full(), LAYER_BASE)
+    assert vs_sym.icons.len() == 0 && vs_sym.buffers.runs.len() == 1 && bytes_into_str(vs_sym.text) == "°"
+
+    let vs_emoji = LauncherViewState.new()
+    view_emit_row_icon(mut vs_emoji, deer, st, slot, false, rit_full(), LAYER_BASE)
+    assert vs_emoji.icons.len() == 1 && vs_emoji.icons[0].kind == ICON_EMOJI && vs_emoji.buffers.runs.len() == 0
+}

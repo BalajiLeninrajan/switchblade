@@ -80,6 +80,8 @@ pub struct DisplayRow {
     pub contact_has_phone: bool = false
     pub sf_symbol: str = ""
     pub emoji_glyph: str = ""
+    /// `emoji_glyph` is a Unicode symbol such as `°`, drawn as text since emoji fonts lack it.
+    pub emoji_is_text: bool = false
     pub url: str = ""
     pub color_r: u8 = 0
     pub color_g: u8 = 0

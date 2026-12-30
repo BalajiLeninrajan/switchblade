@@ -68,6 +68,7 @@ priv fn row_from_emoji(e: EmojiEntry, tone: EmojiSkinTone) -> DisplayRow {
         copy_text: glyph.clone(),
         uri_key: emoji_usage_key(e.glyph),
         emoji_glyph: glyph,
+        emoji_is_text: emoji_category_is_monochrome(e.category),
     }
 }
 
