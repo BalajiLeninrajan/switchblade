@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "text_linux_atlas.h"
 #include "icon_linux_internal.h"
+#include <cairo/cairo-ft.h>
 #include <fontconfig/fontconfig.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -342,6 +343,30 @@ static uint32_t utf8_first_cp(const uint8_t *s, uint32_t len) {
     return c;
 }
 
+// FreeType has no bitmap for COLRv1 fonts, which Fedora's Noto Color Emoji is. Cairo 1.18 draws them.
+static bool draw_emoji_cairo(FT_Face face, cairo_t *cr, FT_UInt gid, uint32_t px_w, uint32_t px_h) {
+    if (!FT_IS_SCALABLE(face)) return false;
+    cairo_font_face_t *ff = cairo_ft_font_face_create_for_ft_face(face, 0);
+    cairo_glyph_t glyph = { gid, 0.0, 0.0 };
+    cairo_text_extents_t ext = { 0 };
+    bool ok = false;
+    cairo_save(cr);
+    cairo_set_font_face(cr, ff);
+    cairo_set_font_size(cr, (double)px_h);
+    cairo_glyph_extents(cr, &glyph, 1, &ext);
+    if (ext.width > 0.0 && ext.height > 0.0) {
+        double sc = fmin((double)px_w / ext.width, (double)px_h / ext.height) * 0.90;
+        cairo_set_font_size(cr, (double)px_h * sc);
+        glyph.x = ((double)px_w - ext.width * sc) * 0.5 - ext.x_bearing * sc;
+        glyph.y = ((double)px_h - ext.height * sc) * 0.5 - ext.y_bearing * sc;
+        cairo_show_glyphs(cr, &glyph, 1);
+        ok = cairo_status(cr) == CAIRO_STATUS_SUCCESS;
+    }
+    cairo_restore(cr);
+    cairo_font_face_destroy(ff);
+    return ok;
+}
+
 static bool draw_emoji_ft(Gui2LinuxIcon *ic, cairo_t *cr, const uint8_t *utf8, uint32_t len, uint32_t px_w, uint32_t px_h) {
     if (!ic->emoji_face || len == 0) return false;
     FT_UInt gid = 0;
@@ -360,6 +385,7 @@ static bool draw_emoji_ft(Gui2LinuxIcon *ic, cairo_t *cr, const uint8_t *utf8, u
         gid = FT_Get_Char_Index(ic->emoji_face, cp);
     }
     if (!gid) return false;
+    if (ic->emoji_face->num_fixed_sizes == 0) return draw_emoji_cairo(ic->emoji_face, cr, gid, px_w, px_h);
     if (FT_Load_Glyph(ic->emoji_face, gid, FT_LOAD_COLOR) != 0) return false;
     if (FT_Render_Glyph(ic->emoji_face->glyph, FT_RENDER_MODE_NORMAL) != 0) return false;
     FT_Bitmap *bm = &ic->emoji_face->glyph->bitmap;
