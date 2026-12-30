@@ -486,3 +486,11 @@ test "Scroll blur uses separate overlay bands without setting the indexed clip f
         assert std.simd.f16x4.to_array(q.border)[3].to_f32() == 1.0
     }
 }
+
+test "Linux labels New and Pin with Ctrl+Alt, since Ctrl+N and Ctrl+P move the selection there" {
+    assert view_shortcut_keys("⌘N", true) == "⌘⌥N" && view_shortcut_keys("⌘P", true) == "⌘⌥P"
+    assert view_shortcut_keys("⌘N", false) == "⌘N" && view_shortcut_keys("⌘P", false) == "⌘P"
+    assert view_shortcut_keys("⌘⇧P", true) == "⌘⇧P" && view_shortcut_keys("⌘K", true) == "⌘K"
+    let ctrl = KeyMods { ctrl: true }
+    assert NavStep.for_key_on('n', ctrl, Platform.Linux) is .Some(NavStep.Down) && NavStep.for_key_on('p', ctrl, Platform.Linux) is .Some(NavStep.Up)
+}
