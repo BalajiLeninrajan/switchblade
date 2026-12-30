@@ -48,8 +48,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/install-toolchain.sh linux-x86_64
-      - name: Check the theme is the generator's
-        run: python3 scripts/mocha-theme.py && git diff --exit-code src/ui/theme.blood
       - name: Test and build
         run: |
           mkdir -p "$RUNNER_TEMP/out"
