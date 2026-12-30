@@ -110,7 +110,7 @@ test "the presets step from airiest to densest in both themes, and their chips s
         // Solid lets next to nothing through; Mist is the only dark preset under two thirds.
         assert GlassConfig.for_preset_in(GlassPreset.Solid, theme).envelope().alpha_eff >= 0.99
     }
-    assert GlassConfig.for_preset_in(GlassPreset.Mist, Theme.Dark).envelope().alpha_eff <= 0.55
+    assert GlassConfig.for_preset_in(GlassPreset.Mist, Theme.Dark).envelope().alpha_eff <= 0.60
     assert GLASS_BUILTINS[0] is GlassPreset.Mist && GLASS_BUILTINS[1] is GlassPreset.Dusk && GLASS_BUILTINS[4] is GlassPreset.Solid
 }
 

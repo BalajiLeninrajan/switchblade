@@ -105,7 +105,7 @@ pub struct GlassConfig {
     pub native_style: NativeGlassStyle = NativeGlassStyle.Regular
     pub glass_opacity: f32 = 0.0
     pub backdrop_frost: f32 = 0.86
-    pub native_tint: f32 = 0.52
+    pub native_tint: f32 = 0.62
     pub shadow_opacity: f32 = 0.54
     pub fill_alpha: f32 = 0.80
     pub rim_alpha: f32 = 0.060
@@ -410,10 +410,10 @@ pub fn GlassConfig.for_preset_in(preset: GlassPreset, theme: Theme) -> GlassConf
         }
     }
     match preset {
-        GlassPreset.Mist => glass_tier(preset, false, 20, 242, (0.36, 0.22), 0.80, 0.50, 0.055),
+        GlassPreset.Mist => glass_tier(preset, false, 20, 242, (0.42, 0.30), 0.80, 0.50, 0.055),
         GlassPreset.Dusk => GlassConfig { preset },
-        GlassPreset.Obsidian => glass_tier(preset, false, 12, 248, (0.86, 0.58), 0.88, 0.64, 0.077),
-        GlassPreset.Carbon => glass_tier(preset, false, 10, 236, (0.91, 0.66), 0.92, 0.74, 0.044),
+        GlassPreset.Obsidian => glass_tier(preset, false, 12, 248, (0.86, 0.64), 0.88, 0.64, 0.077),
+        GlassPreset.Carbon => glass_tier(preset, false, 10, 236, (0.91, 0.72), 0.92, 0.74, 0.044),
         // Catppuccin Mocha: base under a hairline of text.
         GlassPreset.Solid => GlassConfig {
             fill_r: 30, fill_g: 30, fill_b: 46,
