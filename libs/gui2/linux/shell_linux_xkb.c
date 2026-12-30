@@ -244,6 +244,15 @@ static int32_t named_keysym_code(xkb_keysym_t sym) {
     return 0;
 }
 
+// Ctrl+N and Ctrl+P step down and up, as MOD_CTRL does on macOS. Ctrl+Alt+N and Ctrl+Alt+P take
+// over the New and Pin chords they displace, which view_shortcut_keys labels to match.
+static uint32_t list_nav_mods(uint32_t raw_mods, uint32_t mods, uint32_t cp) {
+    if (cp != 'n' && cp != 'p') return mods;
+    if (raw_mods == 8u) return 8u;
+    if (raw_mods == (8u | 4u)) return 1u;
+    return mods;
+}
+
 void sb_sh_push_xkb_key(LinuxShell *s, uint32_t kc_xkb, uint32_t override_mods, bool use_override, bool is_repeat) {
     if (!s->xkb_st) return;
     xkb_keysym_t sym = xkb_state_key_get_one_sym(s->xkb_st, kc_xkb);
@@ -290,6 +299,7 @@ void sb_sh_push_xkb_key(LinuxShell *s, uint32_t kc_xkb, uint32_t override_mods, 
                     mac_kc = sb_hk_mac_keycode_for_sym(XKB_KEY_NoSymbol, keymap_level_ascii(map, kc_xkb, lay, 0));
                 }
             }
+            if (!s->hk_recording) ev_mods = list_nav_mods(raw_mods, mods, cp) | (is_repeat ? UI_MOD_REPEAT : 0u);
             sb_sh_push_ev(s, (HostEvent){ .kind = GUI2_EV_KEY, .mods = ev_mods, .a = (int32_t)cp, .b = (int32_t)mac_kc, .t_ns = ts });
         }
         return;

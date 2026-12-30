@@ -95,6 +95,12 @@ priv fn act_shortcut_visible(shortcut: str, windows: bool) -> bool {
     shortcut.len() > 0 && !(windows && shortcut.contains("⌃"))
 }
 
+/// The chord to draw for a built-in `shortcut`. On Linux Ctrl+N and Ctrl+P move the selection, so the
+/// shell sends New and Pin on Ctrl+Alt instead.
+priv fn view_shortcut_keys(shortcut: str, linux: bool) -> str {
+    if linux && shortcut == "⌘N" { "⌘⌥N" } else if linux && shortcut == "⌘P" { "⌘⌥P" } else { shortcut.clone() }
+}
+
 priv fn act_reveal_label() -> str {
     if std.os.windows() { "Show in File Explorer" } else { "Reveal in Finder" }
 }

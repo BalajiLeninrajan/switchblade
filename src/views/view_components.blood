@@ -338,12 +338,13 @@ priv fn view_emit_empty_state(mut vs: LauncherViewState, es: EmptyState, clip: u
     if has_hint {
         let cy = snap_half_pt(y + 14.0)
         let lw = view_text_w(es.hint_label, TYPE_UI, 1)
-        let kw = mini_keycaps_w_for(es.hint_keys, vs.linux_keys)
+        let hint_keys = view_shortcut_keys(es.hint_keys, vs.linux_keys && std.os.linux())
+        let kw = mini_keycaps_w_for(hint_keys, vs.linux_keys)
         let gap: f32 = 7.0
         let row_w = lw + gap + kw
         let lx = snap_half_pt((PANEL_W - row_w) * 0.5)
         view_text(mut vs, ui.Rect { x: lx, y: cy - 1.0, w: lw + 4.0, h: 20.0 }, clip, es.hint_label, size: TYPE_UI, weight: 1, ink: Ink.Quiet)
-        let _ = view_emit_mini_keycaps(mut vs, lx + row_w, cy, es.hint_keys, clip, LAYER_BASE, false)
+        let _ = view_emit_mini_keycaps(mut vs, lx + row_w, cy, hint_keys, clip, LAYER_BASE, false)
     }
 }
 
