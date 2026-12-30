@@ -167,7 +167,7 @@ test "Graphite keeps separate keycaps, group gaps and an opaque selection inside
     let text = bytes_into_str(vs.text)
     for key in ["⌘", "⇧", "H"] {
         if ma_find_text(vs, text, key, MaRunScope.Popover) is .Some(run) {
-            assert run.rgba[0] == 166 && run.rgba[1] == 173 && run.rgba[2] == 200
+            assert run.rgba[0] == 186 && run.rgba[1] == 194 && run.rgba[2] == 222
         } else { assert false }
     }
 }

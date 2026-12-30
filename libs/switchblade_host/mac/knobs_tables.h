@@ -59,10 +59,10 @@ typedef struct {
 } GlassThemeSpec;
 
 static const GlassThemeSpec kGlassThemes[KNOB_THEME_COUNT] = {
-    { "Mist", 10, 0x4A4A4Au, 0xF2F2F2u, 0xDBDBDBu, 0x202020u },
-    { "Dusk", 1, 0x191919u, 0xF2F2F2u, 0xE5E5E5u, 0x202020u },
-    { "Obsidian", 2, 0x131313u, 0xF8F8F8u, 0xEBEBEBu, 0x1C1C1Cu },
-    { "Carbon", 3, 0x0E0E0Eu, 0xECECECu, 0xEFEFEFu, 0x242424u },
+    { "Mist", 10, 0x404040u, 0xF2F2F2u, 0xDBDBDBu, 0x202020u },
+    { "Dusk", 1, 0x171717u, 0xF2F2F2u, 0xE5E5E5u, 0x202020u },
+    { "Obsidian", 2, 0x121212u, 0xF8F8F8u, 0xEBEBEBu, 0x1C1C1Cu },
+    { "Carbon", 3, 0x0D0D0Du, 0xECECECu, 0xEFEFEFu, 0x242424u },
     { "Solid", 11, 0x1E1E2Eu, 0xCDD6F4u, 0xF4F4F4u, 0x282828u },
 };
 
