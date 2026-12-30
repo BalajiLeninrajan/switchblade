@@ -48,10 +48,14 @@ test "every built-in preset keeps its ink legible across its backdrop envelope, 
     assert GlassConfig.encode_tsv(d) == GlassConfig.encode_tsv(GlassConfig.for_preset_in(GlassPreset.Dusk, Theme.Dark))
 }
 
-test "every built-in preset is pure neutral gray in both themes: dark glass with a light rim, light glass with a dark rim" {
+test "every built-in preset but the Mocha dark Solid is pure neutral gray in both themes: dark glass with a light rim, light glass with a dark rim" {
     for theme: Theme in GT_THEMES {
         for i in 0..GLASS_BUILTIN_COUNT {
             let g = GlassConfig.for_preset_in(GLASS_BUILTINS[i], theme)
+            if theme == Theme.Dark && g.preset is GlassPreset.Solid {
+                assert glass_pack_rgb(g.fill_r, g.fill_g, g.fill_b) == 0x1e1e2e && glass_pack_rgb(g.rim_r, g.rim_g, g.rim_b) == 0xcdd6f4
+                continue
+            }
             assert g.fill_r == g.fill_g && g.fill_g == g.fill_b
             assert g.rim_r == g.rim_g && g.rim_g == g.rim_b
             if theme == Theme.Light {
@@ -98,6 +102,8 @@ test "the presets step from airiest to densest in both themes, and their chips s
             assert denser.fill_alpha >= airier.fill_alpha && denser.native_tint >= airier.native_tint
             // A chip is its glass over a mid-gray desktop, so the row runs toward the fill's own
             // tone: darker and darker on dark glass, lighter and lighter on light glass.
+            // The dark Solid is Mocha's base, lighter than the grays before it.
+            if theme == Theme.Dark && denser.preset is GlassPreset.Solid { continue }
             assert (chips[i].fill_rgb >> 16) == gt_gray(chips[i].fill_rgb)
             assert if theme == Theme.Light { gt_gray(chips[i].fill_rgb) > gt_gray(chips[i - 1].fill_rgb) } else { gt_gray(chips[i].fill_rgb) < gt_gray(chips[i - 1].fill_rgb) }
         }

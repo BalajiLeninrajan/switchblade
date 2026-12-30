@@ -63,7 +63,7 @@ static const GlassThemeSpec kGlassThemes[KNOB_THEME_COUNT] = {
     { "Dusk", 1, 0x191919u, 0xF2F2F2u, 0xE5E5E5u, 0x202020u },
     { "Obsidian", 2, 0x131313u, 0xF8F8F8u, 0xEBEBEBu, 0x1C1C1Cu },
     { "Carbon", 3, 0x0E0E0Eu, 0xECECECu, 0xEFEFEFu, 0x242424u },
-    { "Solid", 11, 0x0A0A0Au, 0xECECECu, 0xF4F4F4u, 0x282828u },
+    { "Solid", 11, 0x1E1E2Eu, 0xCDD6F4u, 0xF4F4F4u, 0x282828u },
 };
 
 // Curated tint swatches: pure neutral plus subtle chromatic dark glass bases.

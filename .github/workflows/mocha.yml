@@ -1,0 +1,66 @@
+name: Mocha
+
+# This fork's only build: the Linux x86_64 executable with the Mocha theme, after the full test
+# suite, published as a GitHub release. The `local` channel keeps it from updating itself back to
+# upstream's.
+on:
+  push:
+    branches: [balaji/mocha]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The upstream release this branch starts from.
+  SWITCHBLADE_VERSION: 0.1.14
+  SWITCHBLADE_BUILD_CHANNEL: local
+
+concurrency:
+  group: mocha
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install native libraries and wgpu-native
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld pkg-config unzip wayland-protocols \
+            libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev \
+            libxcb1-dev libfreetype-dev libharfbuzz-dev libfontconfig-dev \
+            libcairo2-dev libpng-dev libvulkan-dev
+          mkdir -p "$RUNNER_TEMP/wgpu"
+          curl -fsSL https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/wgpu-linux-x86_64-release.zip -o "$RUNNER_TEMP/wgpu.zip"
+          echo "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a  $RUNNER_TEMP/wgpu.zip" | sha256sum -c -
+          unzip -qo "$RUNNER_TEMP/wgpu.zip" -d "$RUNNER_TEMP/wgpu"
+          sudo mkdir -p /usr/local/include /usr/local/lib
+          sudo cp -r "$RUNNER_TEMP/wgpu/include/webgpu" /usr/local/include/
+          sudo cp "$RUNNER_TEMP/wgpu/lib/libwgpu_native.a" /usr/local/lib/
+      - name: Install the pinned Blood toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/install-toolchain.sh linux-x86_64
+      - name: Check the theme is the generator's
+        run: python3 scripts/mocha-theme.py && git diff --exit-code src/ui/theme.blood
+      - name: Test and build
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          bash scripts/build-linux.sh --release -o "$RUNNER_TEMP/out/switchblade-linux-x64"
+          cd "$RUNNER_TEMP/out"
+          ! ldd switchblade-linux-x64 | grep 'not found'
+          sha256sum switchblade-linux-x64 > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="mocha-$SWITCHBLADE_VERSION-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" "$RUNNER_TEMP"/out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$tag" --notes "Switchblade $SWITCHBLADE_VERSION in Catppuccin Mocha, for Linux x86_64."

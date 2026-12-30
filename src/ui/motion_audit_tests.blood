@@ -133,7 +133,7 @@ test "Storage scan tracks the painted rows, fades and hit targets through an int
     }
 }
 
-test "Graphite keeps separate keycaps, group gaps and a neutral selection inside the dark Actions list" {
+test "Graphite keeps separate keycaps, group gaps and an opaque selection inside the dark Actions list" {
     let m = ActionsMenuState {}
     let chord = act_make(.ConfigureHotkey, "Configure Hotkey", "keyboard", "⌘⇧H")
     m.open_with([act_make(.RunCommand, "Run Command", "play.fill", "↵"), act_with_divider(move chord)])
@@ -151,10 +151,9 @@ test "Graphite keeps separate keycaps, group gaps and a neutral selection inside
     for q in vs.buffers.quads {
         let r = ma_rect4(q.rect)
         let fill = std.simd.f16x4.to_array(q.fill)
-        assert fill[0].to_f32() == fill[1].to_f32() && fill[1].to_f32() == fill[2].to_f32()
         if r.y == first.y && r.w == first.w {
             selection = true
-            assert fill[3].to_f32() == 1.0 && (fill[0].to_f32() - srgb_u8_to_linear(73)).abs() < 0.001
+            assert fill[3].to_f32() == 1.0 && (fill[0].to_f32() - graphite(.Selection).r).abs() < 0.001
         }
         if r.y == second.y + 6.0 && r.h == 18.0 {
             assert r.x > edge && r.w >= 18.0 && fill[3].to_f32() > 0.0
@@ -168,7 +167,7 @@ test "Graphite keeps separate keycaps, group gaps and a neutral selection inside
     let text = bytes_into_str(vs.text)
     for key in ["⌘", "⇧", "H"] {
         if ma_find_text(vs, text, key, MaRunScope.Popover) is .Some(run) {
-            assert run.rgba[0] == run.rgba[1] && run.rgba[1] == run.rgba[2]
+            assert run.rgba[0] == 166 && run.rgba[1] == 173 && run.rgba[2] == 200
         } else { assert false }
     }
 }
