@@ -57,7 +57,7 @@ priv fn emoji_test_rank(catalog: Vec<EmojiEntry>, hits: Vec<EmojiHit>, glyph: st
 test "builtin catalog spans all nine categories with unique glyphs and clean lowercase metadata" {
     let cat: Vec<EmojiEntry> = builtin_emojis()
     assert cat.len() >= 1800
-    assert cat.len() <= 2400
+    assert cat.len() <= 4000
 
     let counts: Vec<u64> = Vec.with_capacity(9)
     for _k: u64 in 0..9 {
@@ -403,17 +403,21 @@ test "curated Unicode Symbols block closes the catalog and renders monochrome" {
         }
     }
     assert first_unicode > 0
-    assert n - first_unicode >= 55
-    assert n - first_unicode <= 80
+    assert n - first_unicode >= 1400
+    assert n - first_unicode <= 1700
     for i: u64 in first_unicode..n {
         assert cat[i].category is EmojiCategory.Unicode
     }
     assert cat[first_unicode].glyph == "→"
-    assert cat[n - 1].glyph == "□"
+    assert cat[n - 1].glyph == "⟿"
 
     let usage: UsageStore = UsageStore.new()
     assert emoji_test_top_glyph(cat, "⌘") == "⌘"
     assert emoji_test_top_glyph(cat, "✓") == "✓"
+    // Greek letters and math answer to their names, and to LaTeX names.
+    assert emoji_test_top_glyph(cat, ":zeta") == "ζ" && emoji_test_top_glyph(cat, ":capital zeta") == "Ζ"
+    assert emoji_test_top_glyph(cat, "alpha") == "α" && emoji_test_top_glyph(cat, "delta") == "Δ"
+    assert emoji_test_top_glyph(cat, "forall") == "∀" && emoji_test_top_glyph(cat, "emptyset") == "∅"
     assert emoji_test_has_glyph(cat, search_emojis(cat, "arrow", usage, 1000, 40), "→")
     assert emoji_test_has_glyph(cat, search_emojis(cat, "arrow", usage, 1000, 40), "↔")
     assert emoji_test_has_glyph(cat, search_emojis(cat, "traingle", usage, 1000, 10), "▸")

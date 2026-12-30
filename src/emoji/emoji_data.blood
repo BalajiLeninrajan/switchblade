@@ -260,13 +260,13 @@ priv fn emoji_add_symbols(mut out: Vec<EmojiEntry>) {
 
 priv fn emoji_add_unicode(mut out: Vec<EmojiEntry>) {
     let c: EmojiCategory = EmojiCategory.Unicode
-    emoji_push(mut out, "→", "Right Arrow", "arrow right next to implies ->", c)
-    emoji_push(mut out, "←", "Left Arrow", "arrow left back prev <-", c)
-    emoji_push(mut out, "↑", "Up Arrow", "arrow up", c)
-    emoji_push(mut out, "↓", "Down Arrow", "arrow down", c)
+    emoji_push(mut out, "→", "Right Arrow", "arrow right next to implies -> rightarrow", c)
+    emoji_push(mut out, "←", "Left Arrow", "arrow left back prev <- leftarrow", c)
+    emoji_push(mut out, "↑", "Up Arrow", "arrow up uparrow", c)
+    emoji_push(mut out, "↓", "Down Arrow", "arrow down downarrow", c)
     emoji_push(mut out, "↗", "North East Arrow", "arrow up right external link diagonal", c)
     emoji_push(mut out, "↘", "South East Arrow", "arrow down right", c)
-    emoji_push(mut out, "↔", "Left Right Arrow", "arrow both bidirectional <->", c)
+    emoji_push(mut out, "↔", "Left Right Arrow", "arrow both bidirectional <-> leftrightarrow", c)
     emoji_push(mut out, "⇒", "Double Right Arrow", "implies fat arrow =>", c)
     emoji_push(mut out, "⇔", "Double Left Right Arrow", "iff equivalent <=>", c)
     emoji_push(mut out, "↩", "Return Hook Arrow", "return enter undo reply", c)
@@ -286,9 +286,9 @@ priv fn emoji_add_unicode(mut out: Vec<EmojiEntry>) {
 
     emoji_push(mut out, "—", "Em Dash", "emdash dash long --", c)
     emoji_push(mut out, "–", "En Dash", "endash dash range", c)
-    emoji_push(mut out, "…", "Horizontal Ellipsis", "ellipsis dots ...", c)
+    emoji_push(mut out, "…", "Horizontal Ellipsis", "ellipsis dots ... ldots", c)
     emoji_push(mut out, "•", "Bullet", "bullet dot list", c)
-    emoji_push(mut out, "·", "Middle Dot", "middot interpunct dot separator", c)
+    emoji_push(mut out, "·", "Middle Dot", "middot interpunct dot separator cdot", c)
     emoji_push(mut out, "§", "Section Sign", "section legal", c)
     emoji_push(mut out, "¶", "Pilcrow", "paragraph pilcrow", c)
     emoji_push(mut out, "†", "Dagger", "dagger footnote", c)
@@ -305,12 +305,12 @@ priv fn emoji_add_unicode(mut out: Vec<EmojiEntry>) {
 
     emoji_push(mut out, "×", "Multiplication Sign", "times multiply cross x", c)
     emoji_push(mut out, "÷", "Division Sign", "divide div", c)
-    emoji_push(mut out, "±", "Plus-Minus", "plusminus approx", c)
+    emoji_push(mut out, "±", "Plus-Minus", "plusminus approx pm", c)
     emoji_push(mut out, "≠", "Not Equal", "neq not equal !=", c)
-    emoji_push(mut out, "≤", "Less Than or Equal", "lte <=", c)
-    emoji_push(mut out, "≥", "Greater Than or Equal", "gte >=", c)
+    emoji_push(mut out, "≤", "Less Than or Equal", "lte <= leq", c)
+    emoji_push(mut out, "≥", "Greater Than or Equal", "gte >= geq", c)
     emoji_push(mut out, "≈", "Almost Equal", "approx roughly ~", c)
-    emoji_push(mut out, "∞", "Infinity", "infinity inf forever", c)
+    emoji_push(mut out, "∞", "Infinity", "infinity inf forever infty", c)
     emoji_push(mut out, "√", "Square Root", "sqrt root radical", c)
     emoji_push(mut out, "∑", "Summation", "sum sigma", c)
     emoji_push(mut out, "∏", "Product", "prod pi product", c)
@@ -321,7 +321,7 @@ priv fn emoji_add_unicode(mut out: Vec<EmojiEntry>) {
     emoji_push(mut out, "Ω", "Omega", "omega ohm", c)
     emoji_push(mut out, "∈", "Element Of", "in member set", c)
     emoji_push(mut out, "∉", "Not Element Of", "notin set", c)
-    emoji_push(mut out, "∅", "Empty Set", "empty null set", c)
+    emoji_push(mut out, "∅", "Empty Set", "empty null set emptyset", c)
 
     emoji_push(mut out, "✓", "Check Mark", "check tick done yes", c)
     emoji_push(mut out, "✔", "Heavy Check Mark", "check bold done success", c)
@@ -341,7 +341,7 @@ priv fn emoji_add_unicode(mut out: Vec<EmojiEntry>) {
 /// Curated everyday emoji catalog covering all nine categories in display order, with the
 /// monochrome Unicode Symbols block last so color emoji stay first in the grid.
 priv fn builtin_emojis() -> Vec<EmojiEntry> {
-    let out: Vec<EmojiEntry> = Vec.with_capacity(2048)
+    let out: Vec<EmojiEntry> = Vec.with_capacity(4096)
     emoji_add_smileys(mut out)
     emoji_add_gestures(mut out)
     emoji_add_hearts(mut out)
@@ -352,6 +352,7 @@ priv fn builtin_emojis() -> Vec<EmojiEntry> {
     emoji_add_symbols(mut out)
     emoji_add_extra_catalog(mut out)
     emoji_add_unicode(mut out)
+    emoji_add_extra_symbols(mut out)
     emoji_add_vibes(mut out)
     out
 }

@@ -10,6 +10,7 @@ priv fn emoji_extra_cat(code: str) -> EmojiCategory {
     else if code == "4" { EmojiCategory.Food }
     else if code == "5" { EmojiCategory.Travel }
     else if code == "6" { EmojiCategory.Objects }
+    else if code == "8" { EmojiCategory.Unicode }
     else { EmojiCategory.Symbols }
 }
 
